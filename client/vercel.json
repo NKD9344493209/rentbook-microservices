@@ -1,3 +1,17 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/user-api/:path*",
+      "destination": "https://rentbook-user-service.onrender.com/api/:path*"
+    },
+    {
+      "source": "/billing-api/:path*",
+      "destination": "https://rentbook-billing-service.onrender.com/api/:path*"
+    },
+    {
+      "source": "/notify-api/:path*",
+      "destination": "https://rentbook-notification-service.onrender.com/api/:path*"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }
