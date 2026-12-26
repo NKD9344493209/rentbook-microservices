@@ -1,6 +1,7 @@
 # RentBook - Microservices-Based PG & Rental Management
 
-**Live:** https://rentbook-microservices.vercel.app
+**Live (GitHub Pages):** https://nkd9344493209.github.io/rentbook-microservices/
+**Live (Vercel):** https://rentbook-microservices.vercel.app
 
 **22MDC55 Full Stack Application Development Lab - CAT-II Mini Project**
 Coimbatore Institute of Technology · M.Sc. Decision and Computing Sciences · Semester V
@@ -15,11 +16,13 @@ The application is built as **three independently deployable microservices** wit
 
 | Component | URL |
 |---|---|
+| Frontend (GitHub Pages) | https://nkd9344493209.github.io/rentbook-microservices/ |
 | Frontend (Vercel) | https://rentbook-microservices.vercel.app |
 | user-service (Render) | https://rentbook-user-service.onrender.com/api/health |
 | billing-service (Render) | https://rentbook-billing-service.onrender.com/api/health |
 | notification-service (Render) | https://rentbook-notification-service.onrender.com/api/health |
-| Live service-to-service check | https://rentbook-microservices.vercel.app/status |
+| Live service-to-service check (GitHub Pages) | https://nkd9344493209.github.io/rentbook-microservices/status |
+| Live service-to-service check (Vercel) | https://rentbook-microservices.vercel.app/status |
 | Source code | https://github.com/NKD9344493209/rentbook-microservices |
 
 Demo logins (after running the seed script): `owner@rentbook.in` / `123456`, `tenant@rentbook.in` / `123456`.
@@ -33,7 +36,7 @@ Demo logins (after running the seed script): `owner@rentbook.in` / `123456`, `te
 | **1. Backend (10)** | Three services, each with its own REST API, MongoDB database and models: users and properties (user-service); bills, payments, complaints and dashboards (billing-service); notifications, Telegram links and digest (notification-service). Mongoose validation, JWT auth, role-based access. |
 | **2. Microservice communication (5)** | 11 internal REST routes guarded by `x-service-key`. billing-service → user-service to validate tenants/properties and attach names; user-service → billing-service before deleting a property; billing-service → notification-service for alerts; notification-service → user-service and billing-service for the daily digest. Shared service key, timeouts, retry, request-id tracing, graceful degradation (see [Inter-service communication](#inter-service-communication)). |
 | **3. Frontend (5)** | React 19 + Vite + Tailwind, 11 pages, separate API client per service, loading/error/retry states, degraded-mode banner, role-based routing. |
-| **4. Deployment (5)** | Each service deployed independently on Render (`render.yaml`), frontend on Vercel (`vercel.json`), `/status` page checks all three services and the service-to-service calls live. |
+| **4. Deployment (5)** | Each service deployed independently on Render (`render.yaml`), frontend on GitHub Pages (`.github/workflows/deploy-pages.yml`) and Vercel (`vercel.json`), `/status` page checks all three services and the service-to-service calls live. |
 | **5. Testing & docs (5)** | Postman collection: 73 requests, 118 assertions, all passing (run locally with Newman). This README, [API reference](docs/API_REFERENCE.md), [deployment guide](docs/DEPLOYMENT.md), [project report](docs/PROJECT_REPORT.md), [viva & demo notes](docs/VIVA_AND_DEMO.md). |
 
 ---

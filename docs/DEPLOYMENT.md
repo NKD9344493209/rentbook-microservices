@@ -117,6 +117,10 @@ Environment variables (note the `/api` at the end):
 
 Do **not** mark them "Sensitive": Vite needs them at build time. `vercel.json` already makes page refreshes work on routes like `/owner/bills`.
 
+### Alternative frontend host: GitHub Pages (no Vercel account needed)
+
+The repo also ships `.github/workflows/deploy-pages.yml`. On every push to `main` that changes `client/`, GitHub Actions builds the app with `VITE_BASE_PATH=/rentbook-microservices/` and publishes it to **https://nkd9344493209.github.io/rentbook-microservices/**. Enable it once under GitHub -> Settings -> Pages -> Build and deployment -> Source: **GitHub Actions**. It calls the same Render URLs directly, so if you locked `CLIENT_ORIGIN` add `https://nkd9344493209.github.io` to the comma-separated list on all three services.
+
 ## 7. Optional: lock CORS to your frontend
 
 On all three Render services set `CLIENT_ORIGIN = https://<your-app>.vercel.app` (comma-separate several origins). Empty means all origins are allowed.
@@ -146,3 +150,5 @@ Open the `/status` page **2–3 minutes before** your turn and wait for all chec
 | Frontend calls `localhost` or `/user-api` in production | `VITE_*` vars missing at build time; add them and **Redeploy** on Vercel |
 | CORS error in the browser console | `CLIENT_ORIGIN` doesn't exactly match the Vercel URL (scheme included, no trailing slash) |
 | 404 when refreshing a page on Vercel | `client/vercel.json` missing from the deployed root |
+| 404 when refreshing a page on GitHub Pages | `client/dist/404.html` missing from the artifact (the workflow copies `index.html` to it) |
+| CORS error on GitHub Pages | Add `https://nkd9344493209.github.io` to `CLIENT_ORIGIN` on all three Render services (comma-separated) |

@@ -31,7 +31,13 @@ export default function Layout() {
   const [degradedOn, setDegradedOn] = useState(null);
   const degraded = degradedOn === location.pathname;
   useEffect(() => {
-    const onDegraded = () => setDegradedOn(window.location.pathname);
+    // Strip the deploy base ("/rentbook-microservices" on GitHub Pages) so it
+    // matches the router's location.pathname.
+    const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+    const onDegraded = () => {
+      const p = window.location.pathname;
+      setDegradedOn(base && p.startsWith(base) ? p.slice(base.length) || '/' : p);
+    };
     window.addEventListener('rentbook:degraded', onDegraded);
     return () => window.removeEventListener('rentbook:degraded', onDegraded);
   }, []);
