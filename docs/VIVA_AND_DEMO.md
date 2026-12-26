@@ -3,9 +3,9 @@
 ## Part A: Questions only (try answering first)
 
 1. What is a microservice architecture? How is it different from a monolith?
-2. What are the two microservices in RentBook, and why did you split it that way?
+2. What are the three microservices in RentBook, and why did you split them that way?
 3. Why does each service have its own database?
-4. How do your two services communicate? Give one concrete example.
+4. How do your services communicate? Give one concrete example.
 5. Why can't billing-service use Mongoose `populate()` for tenant names?
 6. How does billing-service know who the user is without a users table?
 7. How do you stop a normal user from calling `/internal` APIs?
@@ -18,7 +18,7 @@
 14. What is a Mongoose virtual? Where did you use one?
 15. How did you test the APIs?
 16. How is each service deployed independently?
-17. Why does the frontend need `VITE_USER_API_URL` and `VITE_BILLING_API_URL`?
+17. Why does the frontend need `VITE_USER_API_URL`, `VITE_BILLING_API_URL` and `VITE_NOTIFY_API_URL`?
 18. What is CORS, and how did you handle it?
 19. Why do the first requests on Render sometimes take ~50 seconds?
 20. What would you add next?
@@ -35,21 +35,21 @@
 **1. Microservices vs monolith**
 - *Definition:* An application built as small, independent services, each owning one business capability and its data, talking over the network.
 - *Points:* deployed independently; own database; communicate via APIs; one service failing need not stop the others. A monolith is one codebase, one deployment, one database.
-- *Example:* RentBook was a single Express server; now user-service and billing-service run and deploy separately.
+- *Example:* RentBook was a single Express server; now user-service, billing-service and notification-service run and deploy separately.
 
-**2. The two services**
-- *Definition:* user-service (auth, users, properties) and billing-service (bills, payments, complaints, dashboards).
-- *Points:* split by data ownership; identity data changes rarely, billing data is transactional and grows every month.
+**2. The three services**
+- *Definition:* user-service (auth, users, properties), billing-service (bills, payments, complaints, dashboards) and notification-service (notification feed, Telegram alerts, reminders).
+- *Points:* split by data ownership; identity data changes rarely, billing data is transactional and grows every month, and notification delivery changes independently of billing.
 - *Example:* changing the bill format only redeploys billing-service.
 
 **3. Database per service**
 - *Definition:* each service is the only one allowed to read/write its data.
 - *Points:* loose coupling; schema changes stay local; services can scale separately.
-- *Example:* `rentbook_users` and `rentbook_billing` are separate databases (`DB_NAME` env var).
+- *Example:* `rentbook_users`, `rentbook_billing` and `rentbook_notifications` are separate databases (`DB_NAME` env var).
 
 **4. Communication**
 - *Definition:* synchronous REST calls over HTTP using axios.
-- *Points:* billing → user to validate tenants/properties and fetch names; user → billing before deleting a property.
+- *Points:* billing → user to validate tenants/properties and fetch names; user → billing before deleting a property; billing → notification for alerts; notification → billing/user for the daily digest.
 - *Example:* issuing a bill calls `GET /internal/users/:id`; if the tenant doesn't exist, the bill is rejected with 404.
 
 **5. No populate()**
@@ -98,20 +98,20 @@
 - *Example:* `total = rent + electricity + water + internet` on the Bill model, so it can never go out of sync.
 
 **15. Testing**
-- *Points:* Postman collection, 55 requests, 87 assertions; tokens and ids saved to variables automatically; error cases included; also runnable with Newman.
+- *Points:* Postman collection, 73 requests, 118 assertions; tokens and ids saved to variables automatically; error cases included; also runnable with Newman.
 
 **16. Independent deployment**
-- *Points:* two Render web services with different root directories, env vars and health checks; redeploying one does not touch the other.
+- *Points:* three Render web services with different root directories, env vars and health checks; redeploying one does not touch the others.
 
 **17. Frontend env vars**
-- *Points:* the browser calls two different hosts; Vite bakes `VITE_*` values in at build time, so change them then redeploy.
+- *Points:* the browser calls three different hosts; Vite bakes `VITE_*` values in at build time, so change them then redeploy.
 
 **18. CORS**
 - *Definition:* browser rule blocking calls to another origin unless the server allows it.
 - *Points:* `cors()` middleware; `CLIENT_ORIGIN` restricts to the Vercel URL.
 
 **19. Cold starts**
-- *Points:* Render free services sleep after ~15 min idle; first request wakes them. The app warms both services on load, and the status page is opened before demos.
+- *Points:* Render free services sleep after ~15 min idle; first request wakes them. The app warms the services on load, and the status page is opened before demos.
 
 **20. Next steps**
 - API gateway, message queue instead of direct event calls, payment gateway, Docker.
@@ -141,8 +141,8 @@
 
 | Time | Show | Rubric row |
 |---|---|---|
-| 0:00 | Architecture diagram in README: two services, two databases, REST between them | 5 (documentation) |
-| 0:30 | `/status`: both services up, both directions reachable, live latency | 4 (deployment) |
+| 0:00 | Architecture diagram in README: three services, three databases, REST between them | 5 (documentation) |
+| 0:30 | `/status`: all three services up, all directions reachable, live latency | 4 (deployment) |
 | 1:00 | Log in as owner → dashboard. Say: occupancy comes from user-service, dues from billing-service | 2, 3 |
 | 1:30 | Properties → add one, edit it (CRUD) | 1, 3 |
 | 2:00 | Bills → issue a bill. Say: billing-service just asked user-service to verify the tenant and property | 1, 2 |
@@ -151,6 +151,6 @@
 | 3:15 | Log in as tenant → dashboard, pay the bill, raise a complaint | 3 |
 | 3:45 | Back as owner → Maintenance → Start work | 3 |
 | 4:00 | Postman → Run collection against deployed environment → all green | 5 |
-| 4:30 | Render logs: same request id in both services for the bill you issued | 2 |
+| 4:30 | Render logs: same request id across services for the bill you issued | 2 |
 
 **Telegram demo (add 1 minute, biggest wow factor):** keep your phone visible. Log in as tenant → raise a complaint → the owner's phone buzzes. As owner → "Start work" → tenant's phone buzzes. Press **Send reminders now** → owner gets the unpaid summary. Type a message to the bot as tenant → it appears on the owner's phone; reply → it comes back.
